@@ -38,7 +38,8 @@
         告警台账
         <span class="hint">共 {{ total }} 条 · 点击行查看证据与处置时间轴</span>
       </div>
-      <el-table :data="items" style="width: 100%" @row-click="openDetail">
+      <div class="table-scroll">
+        <el-table :data="items" style="width: 100%" @row-click="openDetail">
         <el-table-column label="等级" width="105">
           <template #default="{ row }">
             <span class="chip" :class="levelClass(row.level)">{{ levelText(row.level) }}</span>
@@ -68,6 +69,7 @@
           <template #default="{ row }">{{ row.handle_result || '—' }}</template>
         </el-table-column>
       </el-table>
+      </div>
       <div class="pager">
         <el-pagination
           v-model:current-page="page"
@@ -79,7 +81,7 @@
       </div>
     </div>
 
-    <el-drawer v-model="drawer" size="540px" :with-header="false" destroy-on-close>
+    <el-drawer v-model="drawer" size="min(540px, 100vw)" :with-header="false" destroy-on-close>
       <div v-if="current">
         <div class="detail-head">
           <span class="chip" :class="levelClass(current.level)">{{ levelText(current.level) }}</span>

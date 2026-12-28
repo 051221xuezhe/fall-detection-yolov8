@@ -95,7 +95,7 @@
       </div>
     </div>
 
-    <el-dialog v-model="cameraDialog" title="摄像头配置" width="520px">
+    <el-dialog v-model="cameraDialog" title="摄像头配置" width="min(520px, 92vw)">
       <el-form v-if="editing" label-width="86px">
         <el-form-item label="名称"><el-input v-model="editing.name" /></el-form-item>
         <el-form-item label="位置"><el-input v-model="editing.location" /></el-form-item>

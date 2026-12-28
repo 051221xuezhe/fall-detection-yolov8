@@ -648,3 +648,74 @@ button { font-family: inherit; }
   .page-head { flex-direction: column; align-items: flex-start; }
   .page-head .actions { margin-left: 0; width: 100%; }
 }
+
+/* ---------------------------------------------------------------- mobile hardening */
+html, body, #app { max-width: 100%; overflow-x: hidden; }
+img, video, canvas, svg { max-width: 100%; }
+.layout, .main, .content, .card, .monitor-grid, .chart-grid,
+.settings-grid, .filters, .video-pane, .alarm-pane, .camera-pane { min-width: 0; }
+
+/* Element Plus fixed-width overlays should never exceed the viewport. */
+.el-drawer { max-width: 100vw; }
+.el-dialog { max-width: calc(100vw - 24px); }
+.el-message-box { max-width: calc(100vw - 32px); }
+.el-notification {
+  width: calc(100vw - 24px) !important;
+  max-width: 330px;
+}
+
+/* Tables keep their own horizontal scroll instead of widening the page. */
+.table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-scroll .el-table { max-width: none; }
+
+.filters .el-date-editor,
+.filters .el-select,
+.filters .el-input { max-width: 100%; }
+
+@media (max-width: 640px) {
+  .content { padding: 12px 12px 86px; }
+  .header { height: 60px; padding: 0 12px; }
+  .header-title h1 { font-size: 16px; }
+  .card { border-radius: 12px; }
+
+  .el-button { min-height: 34px; touch-action: manipulation; }
+  .el-button--small { min-height: 30px; padding: 7px 10px; }
+  .el-input__inner { font-size: 14px; }
+  .el-input__wrapper { padding: 4px 10px; }
+
+  .filters { padding: 10px; gap: 8px; }
+  .filters .el-input,
+  .filters .el-select,
+  .filters .el-date-editor { width: 100% !important; }
+  .filters .spacer { display: none; }
+  .filters .el-button { flex: 1; margin-left: 0; }
+
+  .alarm-summary { gap: 6px; }
+  .summary-pill { padding: 7px 10px; font-size: 10px; }
+  .summary-pill:last-child { display: none; }
+  .alarm-card-media img { width: 96px; height: 64px; }
+  .alarm-card-actions .el-button { min-height: 34px; }
+
+  .video-meta { flex-wrap: wrap; gap: 8px; }
+  .video-meta .actions { margin-left: 0; width: 100%; }
+  .video-meta .actions .el-button { flex: 1; }
+  .video-foot { font-size: 9px; padding: 8px 10px; }
+
+  .pager { padding: 10px 8px; }
+  .pager .el-pagination { flex-wrap: wrap; justify-content: center; row-gap: 6px; }
+  .chart, .chart.tall { height: 260px; }
+  .chart-card, .settings-card { padding: 14px; }
+
+  .detail-actions { flex-wrap: wrap; }
+  .detail-actions .el-button { flex: 1 1 45%; margin-left: 0; }
+  .el-drawer__body { padding: 14px; }
+  .el-dialog { margin-top: 8vh !important; }
+
+  .table-scroll .el-table { min-width: 760px; }
+}
+
+@media (max-width: 380px) {
+  .kpi-body .value { font-size: 18px; }
+  .alarm-card-media img { width: 84px; height: 58px; }
+  .summary-pill { padding: 6px 8px; }
+}
