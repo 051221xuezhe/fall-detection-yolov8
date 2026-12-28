@@ -53,7 +53,7 @@ DEFAULT_RUNTIME_CONFIG = {
     "cooldown_seconds": 15.0,
     "dedupe_seconds": 60.0,
     "max_pending_per_camera": 5.0,
-    "target_fps": 8.0,
+    "target_fps": float(os.getenv("TARGET_FPS", "8")),
     "night_start": 22,
     "night_end": 6,
 }
