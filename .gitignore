@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.env.*
+
+# Datasets and training outputs
+datasets/
+runs/
+audit_reports/
+*.pt
+*.onnx
+*.engine
+*.weights
+
+# Frontend
+node_modules/
+dist/
+.vite/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+*.log
+
+# Local temporary files
+.tmp/
+*.tmp
