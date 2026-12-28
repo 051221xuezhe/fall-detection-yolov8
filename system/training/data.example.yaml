@@ -1,0 +1,13 @@
+# 复制为 data.yaml，并改成你的实际路径。
+# 目录结构见 training/README.md
+path: ../datasets/fall_v1
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: stand
+  1: sit
+  2: lie
+  3: bend
+  4: fall

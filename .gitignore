@@ -3,18 +3,34 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .venv/
-venv/
+.venv*/
+**/.venv/
+**/.venv-gpu/
 .env
 .env.*
+.pytest_cache/
 
 # Datasets and training outputs
 datasets/
-runs/
+*.ndjson
 audit_reports/
+system/training/runs/
+system/training/_tmp*
+*.db
+*.db-shm
+*.db-wal
+system/data/evidence/
+system/data/screens/
+system/data/predictions/
+system/data/*.png
+system/data/*.jpg
+
+# Model weights: keep only the trained delivery weight
 *.pt
 *.onnx
 *.engine
 *.weights
+!system/backend/weights/fall_v1.pt
 
 # Frontend
 node_modules/
@@ -30,3 +46,4 @@ dist/
 # Local temporary files
 .tmp/
 *.tmp
+*.zip

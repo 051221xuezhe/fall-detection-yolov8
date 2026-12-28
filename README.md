@@ -1,34 +1,25 @@
 # 基于 YOLOv8 的养老院跌倒检测与护理预警系统
 
-软件工程毕业设计项目。系统面向养老院、社区养老活动区等场景，通过摄像头画面识别跌倒事件，并形成检测、告警、接单到场、处理记录的护理闭环。
+面向养老院、社区养老活动区的视频跌倒检测与护理告警闭环。系统以既有摄像头为数据源，完成 **人体检测 → 轨迹跟踪 → 短时序状态机判定 → 分级告警 → 护理端接单/到场/完成** 全链路，并提供实时监控、告警中心、历史记录、统计分析和系统设置六个页面。
 
 > 本项目定位为辅助护理告警，不替代医护人员现场判断或医疗诊断。
 
+![实时监控](docs/screens/01-monitor.png)
+
 ## 当前状态
 
-- 检测路线：YOLOv8n detect，两类目标 `fall` / `non_fall`。
-- 已完成一轮 40 epoch 训练与测试集指标记录。
-- 后续工作：模型接入后端、样例预测、告警状态机、前端页面、移动端适配、答辩材料整理。
+已完成可运行原型：
 
-## 核心功能规划
+- 后端：FastAPI + SQLAlchemy + SQLite（可切 MySQL）+ WebSocket + MJPEG 视频流。
+- 前端：Vue 3 + Element Plus + ECharts，桌面端与移动端（底部 Tab、卡片列表、抽屉、底部操作栏）。
+- 模型：YOLOv8n，2 类 `fall / non-fall`，已用 17,905 张真实图片完成 40 epoch 训练。
+- 权重：`system/backend/weights/fall_v1.pt`，后端默认自动加载。
+- 训练数据已完成按源序列重划分与跨 split 去重，301 合成演示画面未进入数据集。
 
-1. **人物与跌倒检测**：在监控画面中识别跌倒与非跌倒目标。
-2. **目标跟踪与多帧判断**：结合 IoU 跟踪、宽高比、下落速度、躯干倾角、卧地时长和区域风险评分，通过状态机减少单帧误判。
-3. **告警闭环**：检测 → 去重 → 上限控制 → 定级 → WebSocket 推送 → 接单 → 到场 → 完成 / 误报反馈。
-4. **记录与追溯**：保存告警截图、历史记录、处理状态，并支持后续统计查询。
-5. **移动端适配**：护理人员可通过手机查看监控和处理告警。
-
-## 技术栈
-
-- 模型：Ultralytics YOLOv8n，detect 检测框路线
-- 后端规划：FastAPI + SQLAlchemy + WebSocket
-- 前端规划：Vue 3 + Element Plus + ECharts
-- 数据格式：YOLO detection 标签
-
-## 实测指标摘要
+## 实测指标（测试集 2,687 张）
 
 | 指标 | 数值 |
-|---|---:|
+| --- | ---: |
 | Precision | 83.49% |
 | Recall | 78.06% |
 | mAP50 | 82.96% |
@@ -40,37 +31,121 @@
 | 预处理 + 后处理合计 | 3.57 ms |
 | 理论吞吐 | 约 280 FPS（不含视频解码） |
 
-训练配置：YOLOv8n、40 epochs、输入尺寸 640、batch 16、RTX 4060 Laptop，用时约 58 分钟。
+训练配置：YOLOv8n、40 epochs、640 输入、batch 16、RTX 4060 Laptop，用时约 58 分钟。
 
-完整口径见 [docs/metrics.md](docs/metrics.md)。FPS 为笔记本 GPU 上的理论吞吐，未包含视频解码、网络传输、告警业务逻辑和目标部署端测试。
+完整口径、清洗过程和限制见 [docs/training/REPORT.md](docs/training/REPORT.md) 与 [docs/metrics.md](docs/metrics.md)。FPS 为理论吞吐，未包含视频解码、网络传输、跟踪、状态机与告警业务。
+
+![测试集 PR 曲线](docs/training/test_PR_curve.png)
+
+## 数据集
+
+来源：Ultralytics Platform `051221xuezhe/merged-fall-dataset-yolo`（二分类跌倒检测数据集）。
+
+- 原始 17,905 张，类别 `0 fall / 1 non-fall`。
+- 原始划分：train 13,455 / val 1,817 / test 2,633。
+- 平台原始划分存在同序列相邻帧跨 split；按源序列重划分后，又移除了 1,083 张跨 split 感知重复帧，最终跨 split 重复为 0。
+- 清洗后：train 12,841 / val 1,294 / test 2,687，标注框 12,610 fall / 5,418 non-fall。
+- 数据集只用于本地训练，不提交到仓库；`301 房间` 合成画面不进入任何 split。
+
+## 快速开始
+
+Windows 一键启动：
+
+```powershell
+双击 启动系统.bat
+```
+
+脚本会检查 8000 端口，必要时创建虚拟环境、构建前端并启动后端，然后打开 `http://127.0.0.1:8000`。
+
+手动启动：
+
+```powershell
+cd system
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+
+cd frontend
+npm install
+npm run build
+
+cd ..\backend
+..\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+演示账号：`admin / admin123`（管理员）、`nurse / nurse123`（护理员）。
 
 ## 目录结构
 
 ```text
-fall-detection-yolov8/
-├── docs/
-│   ├── metrics.md                  # 数据集划分、训练配置与实测指标
-│   ├── training-commands.md        # YOLOv8 训练、验证、测试、导出命令
-│   └── dataset-audit-guide.md      # 数据集只读核查说明
-├── scripts/
-│   └── yolo_dataset_audit.py       # 图片/标签/重复帧/跨划分泄漏核查脚本
-├── .gitignore
-└── requirements.txt
+.
+├─ system/
+│  ├─ backend/
+│  │  ├─ app/                     # FastAPI、模型接入、跟踪、状态机、告警服务
+│  │  ├─ tests/                   # 14 个 pytest 用例
+│  │  └─ weights/fall_v1.pt       # 本次训练的 2 类权重
+│  ├─ frontend/                   # Vue 3 前端源码与 headless 检查脚本
+│  ├─ training/                   # 数据导入、清洗、训练、评估、ONNX 导出
+│  ├─ data/training/              # 本次训练报告与指标
+│  └─ README.md                   # 详细运行与接口说明
+├─ docs/
+│  ├─ screens/                    # 桌面端与移动端截图
+│  ├─ samples/                    # 检测样例
+│  ├─ training/                   # 报告、指标、PR 曲线、混淆矩阵
+│  └─ 毕设指导材料_修订版.docx/pdf
+├─ 启动系统.bat
+├─ start_system.ps1
+└─ README.md
 ```
 
-## 本地运行
+## 模型与训练
 
-```bash
-pip install -r requirements.txt
-python scripts/yolo_dataset_audit.py --root datasets/fall-detect
+权重路径：`system/backend/weights/fall_v1.pt`，默认自动加载。显式指定：
+
+```powershell
+$env:YOLO_MODEL="weights/fall_v1.pt"
+$env:YOLO_DEVICE="cpu"   # CUDA 版 PyTorch 可设为 0
 ```
 
-## 数据集与权重提交规则
+从头训练：
 
-- 数据集图片、标签压缩包、`runs/` 训练输出、`.pt` 和 `.onnx` 权重不普通提交进 Git。
-- 如确需保存大文件，应单独评估 Git LFS；代码、配置、文档和指标记录可以正常提交。
-- 训练、验证、测试只使用公开真实室内监控帧；合成演示画面只能用于功能演示，不能进入训练集、验证集、测试集或性能指标。
+```powershell
+cd system/training
+..\.venv-gpu\Scripts\python.exe train.py `
+  --model "..\backend\yolov8n.pt" `
+  --data "..\..\datasets\merged_fall\data.yaml" `
+  --epochs 40 --imgsz 640 --batch 16 --device 0 --workers 4 `
+  --project "C:\Users\d\Downloads\毕业设计\system\training\runs" `
+  --name "merged_fall_yolov8n_640"
+```
 
-## 答辩注意
+数据导入、按序列重划分、去重、EDA、泄漏检查、评估和 ONNX 导出命令见 [system/training/README.md](system/training/README.md)。
 
-当前模型是 `fall / non_fall` 二分类检测，不要表述为 5 类姿态模型。未在目标部署设备上实测的 FPS、端到端延迟、事件级误报率和漏报率，不能提前填写。
+## 主要接口
+
+- `POST /api/auth/login`：登录
+- `GET /api/cameras`：摄像头列表
+- `GET /api/cameras/{id}/stream?token=`：MJPEG 实时流
+- `GET /api/alarms`：告警分页/筛选
+- `POST /api/alarms/{id}/ack|arrive|close|false`：接单、到场、完成、误报
+- `GET /api/stats/summary|trend|hours|levels|zones`：统计
+- `GET /api/evidence/{day}/{file}?token=`：证据图
+- `WS /ws/alarms?token=`：实时告警
+
+Swagger：`http://127.0.0.1:8000/docs`。
+
+## 已知限制
+
+1. 数据集虽名为“室内”，实际包含室外运动、田径、自行车等场景，与养老院固定机位差异明显；**上述指标是公开数据测试集结果，不能当作养老院实测**。
+2. 当前为 2 类 `fall / non-fall` 模型，5 类姿态模型尚未训练。
+3. 平台页面未标注明确许可证，论文提交或公开使用前请确认数据授权与引用方式。
+4. 跟踪器为轻量 IoU 版本，多人重叠时可能短时 ID 切换；可替换 ByteTrack。
+5. 当前只保存告警瞬间截图，事件短视频未合成；自动定级只生成一级/二级，三级为预留。
+6. 服务不是 Windows 服务，关闭启动窗口或重启电脑后需重新启动。
+
+## 文档
+
+- [系统运行与接口说明](system/README.md)
+- [训练与数据清洗流程](system/training/README.md)
+- [本次训练报告](docs/training/REPORT.md)
+- [指标口径](docs/metrics.md)
+- [毕设指导材料（修订版）](docs/基于YOLOv8的养老院跌倒检测与护理预警系统_毕设指导材料_修订版.pdf)

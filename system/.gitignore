@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/tests/*.db*
+backend/weights/*.onnx
+training/runs/
+training/_tmp*
+
+data/*.db
+data/evidence/
+data/screens/
+
+frontend/node_modules/
+frontend/dist/

@@ -1,5 +1,7 @@
 # YOLOv8 训练、验证、测试与导出命令
 
+> 说明：本文是早期命令记录，实际数据路径、脚本与参数以 [`system/training/README.md`](../system/training/README.md) 为准。
+
 适用 detect 检测框路线。训练前先确认数据集已通过只读核查，`data.yaml` 的类别编号、类别名和后端配置一致；合成演示画面不要进入 train / val / test。
 
 ## 1. 训练前核查
@@ -27,7 +29,7 @@ test: images/test
 
 names:
   0: fall
-  1: non_fall
+  1: non-fall
 ```
 
 ## 2. 训练 YOLOv8n

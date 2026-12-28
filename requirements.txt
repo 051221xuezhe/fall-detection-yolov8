@@ -1,5 +1,2 @@
-ultralytics>=8.0.0
-pillow>=10.0.0
-pyyaml>=6.0
-numpy>=1.24.0
-openpyxl>=3.1.0
+﻿# 后端、训练与前端构建依赖见 system 目录
+-r system/backend/requirements.txt

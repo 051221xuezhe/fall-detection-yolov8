@@ -1,0 +1,10 @@
+# 二分类替代方案：fall / non-fall。
+# 只有在你确认 5 类姿态标注一致性不足时才使用；标注框仍为整个人体框。
+path: ../datasets/fall_binary
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: non-fall
+  1: fall
