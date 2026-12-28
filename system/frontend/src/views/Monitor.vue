@@ -69,7 +69,7 @@
             </div>
           </div>
         </div>
-        <div class="about-box">
+        <div v-if="selected?.source === 'demo'" class="about-box">
           <strong>演示提示</strong><br />
           当前 301 房间为内置合成场景，每 40 秒重演一次跌倒；同一摄像头 60 秒内去重，约 80 秒产生一条新告警，未处置达 5 条时暂停新增。
         </div>
@@ -90,7 +90,7 @@
           </div>
           <div class="video-top">
             <span class="video-chip"><span class="live-dot" /> LIVE</span>
-            <span class="video-chip demo">DEMO · 合成场景</span>
+            <span class="video-chip" :class="{ demo: selected?.source === 'demo' }">{{ sourceLabel }}</span>
             <span class="video-chip">{{ selected?.name || '—' }}</span>
           </div>
           <div class="video-foot">
@@ -212,6 +212,12 @@ let clockTimer = null
 
 const isAdmin = computed(() => store.user?.role === 'admin')
 const selected = computed(() => cameras.value.find((item) => item.id === selectedId.value) || null)
+const sourceLabel = computed(() => {
+  const source = selected.value?.source || ''
+  if (source === 'demo') return 'DEMO · 合成场景'
+  if (source.toLowerCase().startsWith('rtsp')) return 'LIVE · RTSP'
+  return 'FILE · 视频文件'
+})
 const stream = computed(() => {
   if (!selected.value?.running) return ''
   return `/api/cameras/${selected.value.id}/stream?token=${encodeURIComponent(store.token)}&t=${streamKey.value}`

@@ -74,8 +74,8 @@
         </div>
         <div class="about-box">
           <strong>算法说明</strong><br />
-          原型阶段使用 YOLOv8n 的 COCO person 类做人体检测，再叠加轨迹级短时序规则；训练好养老场景 5 类模型后，只需替换
-          <span class="mono">YOLO_MODEL</span> 并重启，无需改业务代码。
+          当前默认加载 YOLOv8n 的 fall / non-fall 二分类权重
+          <span class="mono">backend/weights/fall_v1.pt</span>，跌倒结论由轨迹状态机结合宽高比、速度、倾角和卧地时长给出；接入视频文件或 RTSP 后无需改业务代码。
         </div>
       </div>
 
